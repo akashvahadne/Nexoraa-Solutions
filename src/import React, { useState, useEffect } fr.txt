@@ -1,0 +1,971 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useMotionTemplate, useMotionValue } from 'framer-motion';
+import { 
+  Building2, 
+  GraduationCap, 
+  ArrowRight, 
+  Menu, 
+  X, 
+  MessageCircle, 
+  Layers, 
+  Rocket, 
+  Code2, 
+  CheckCircle2, 
+  ShieldCheck,
+  Phone,
+  Mail,
+  MapPin,
+  Users,
+  Trophy,
+  PieChart,
+  Smartphone,
+  Globe,
+  Instagram,
+  Linkedin,
+  Lightbulb,
+  Handshake
+} from 'lucide-react';
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+/**
+ * --- UTILITIES ---
+ */
+function cn(...inputs) {
+  return twMerge(clsx(inputs));
+}
+
+/**
+ * --- UI COMPONENT: SPOTLIGHT CARD ---
+ */
+function SpotlightCard({ children, className = "" }) {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  function handleMouseMove({ currentTarget, clientX, clientY }) {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  }
+
+  return (
+    <div
+      className={cn(
+        "group relative border border-white/10 bg-slate-900/50 overflow-hidden rounded-2xl",
+        className
+      )}
+      onMouseMove={handleMouseMove}
+    >
+      <motion.div
+        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-300 group-hover:opacity-100"
+        style={{
+          background: useMotionTemplate`
+            radial-gradient(
+              600px circle at ${mouseX}px ${mouseY}px,
+              rgba(251, 191, 36, 0.10), 
+              transparent 80%
+            )
+          `,
+        }}
+      />
+      <div className="relative h-full">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * --- SECTIONS ---
+ */
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if(isOpen) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = 'unset';
+  }, [isOpen]);
+
+  const navLinks = [
+    { name: 'For Business', href: '#business' },
+    { name: 'For Students', href: '#students' },
+    { name: 'Why Choose Us', href: '#why-choose-us' },
+    { name: 'Our Process', href: '#process' },
+  ];
+
+  return (
+    <motion.nav 
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className={`fixed w-full z-50 transition-all duration-300 ${
+        scrolled || isOpen
+        ? 'bg-[#020617]/95 backdrop-blur-md border-b border-white/10 py-3 shadow-xl' 
+        : 'bg-transparent py-4 lg:py-6'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center">
+        {/* Logo Area */}
+        <div className="flex items-center gap-2 cursor-pointer relative z-50" onClick={() => window.scrollTo(0,0)}>
+          <div className="w-9 h-9 lg:w-10 lg:h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-lg flex items-center justify-center text-black font-bold text-lg lg:text-xl shadow-lg shadow-amber-500/20">
+            N
+          </div>
+          <div>
+            <h1 className="text-lg lg:text-xl font-bold text-white tracking-tight leading-none">NEXORAA</h1>
+            <p className="text-[10px] text-amber-400 font-medium tracking-widest uppercase">Premium Solutions</p>
+          </div>
+        </div>
+
+        {/* Desktop Links */}
+        <div className="hidden lg:flex items-center gap-8">
+          {navLinks.map((link) => (
+            <a 
+              key={link.name} 
+              href={link.href} 
+              className="text-sm font-medium text-slate-300 hover:text-white transition-colors"
+            >
+              {link.name}
+            </a>
+          ))}
+          <a 
+            href="https://wa.me/919834133668?text=Hello%20Nexoraa,%20I%20want%20to%20inquire%20about%20your%20services."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 bg-white text-black text-sm font-bold rounded-full hover:bg-amber-50 transition-transform transform hover:scale-105 flex items-center gap-2 shadow-lg shadow-white/10"
+          >
+            <MessageCircle size={16} />
+            Chat on WhatsApp
+          </a>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button 
+          className="lg:hidden text-white p-2 relative z-50 focus:outline-none"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? <X size={28} className="text-amber-400" /> : <Menu size={28} />}
+        </button>
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: '100dvh' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="fixed inset-0 bg-[#020617] z-40 flex flex-col justify-center items-center px-6 overflow-hidden"
+          >
+            <div className="flex flex-col gap-6 text-center w-full max-w-sm">
+              {navLinks.map((link) => (
+                <a 
+                  key={link.name} 
+                  href={link.href} 
+                  onClick={() => setIsOpen(false)} 
+                  className="text-2xl font-bold text-white py-3 border-b border-white/10 hover:text-amber-400 transition-colors"
+                >
+                  {link.name}
+                </a>
+              ))}
+              
+              <div className="flex flex-col gap-4 mt-8 border-t border-white/10 pt-8">
+                <a 
+                  href="tel:+919834133668"
+                  className="flex items-center justify-center gap-3 text-lg font-bold text-white bg-white/5 p-4 rounded-xl border border-white/10 active:bg-white/10"
+                >
+                  <Phone size={20} className="text-amber-400" /> 
+                  +91 98341 33668
+                </a>
+                <a 
+                  href="https://wa.me/919834133668"
+                  className="flex items-center justify-center gap-3 text-lg font-bold text-black bg-white p-4 rounded-xl shadow-lg"
+                >
+                   <MessageCircle size={20} />
+                   WhatsApp Now
+                </a>
+               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
+  );
+};
+
+const Hero = () => {
+  // --- TYPEWRITER LOGIC START ---
+  const words = ["Simple.", "Faster.", "Smarter."];
+  const [index, setIndex] = useState(0);
+  const [subIndex, setSubIndex] = useState(0);
+  const [reverse, setReverse] = useState(false);
+  const [blink, setBlink] = useState(true);
+
+  // Blinking cursor
+  useEffect(() => {
+    const timeout2 = setTimeout(() => {
+      setBlink((prev) => !prev);
+    }, 500);
+    return () => clearTimeout(timeout2);
+  }, [blink]);
+
+  // Typing effect
+  useEffect(() => {
+    if (subIndex === words[index].length + 1 && !reverse) {
+      setReverse(true);
+      return;
+    }
+
+    if (subIndex === 0 && reverse) {
+      setReverse(false);
+      setIndex((prev) => (prev + 1) % words.length);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      setSubIndex((prev) => prev + (reverse ? -1 : 1));
+    }, Math.max(reverse ? 75 : subIndex === words[index].length ? 1000 : 150, parseInt(Math.random() * 350)));
+
+    return () => clearTimeout(timeout);
+  }, [subIndex, index, reverse]);
+  // --- TYPEWRITER LOGIC END ---
+
+  return (
+    <section className="relative min-h-[100dvh] lg:min-h-screen flex items-start lg:items-center justify-start lg:justify-center overflow-hidden bg-[#020617] pt-28 lg:pt-32">
+      
+      {/* --- AURORA BACKGROUND ANIMATION --- */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/20 rounded-full blur-[120px] animate-pulse" />
+      <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-amber-500/10 rounded-full blur-[100px] animate-pulse delay-1000" />
+      
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+      
+      {/* Main Content Container */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full flex flex-col h-full lg:justify-center pb-10 lg:pb-0">
+        <div className="flex flex-col lg:flex-row items-center gap-6 lg:gap-16">
+          
+          {/* Text Content */}
+          <div className="flex-1 text-center lg:text-left w-full">
+            
+            {/* LIVE BADGE WITH SHIMMER AND PING */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-900/10 text-amber-300 text-[10px] lg:text-sm font-medium mb-4 lg:mb-8 backdrop-blur-md relative overflow-hidden group"
+            >
+              {/* Shimmer Effect */}
+              <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent to-white opacity-20 group-hover:animate-shine" />
+              
+              {/* Radar Ping Dot */}
+              <span className="relative flex h-2 w-2 lg:h-3 lg:w-3 mr-1">
+                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                 <span className="relative inline-flex rounded-full h-2 w-2 lg:h-3 lg:w-3 bg-amber-500"></span>
+              </span>
+              Accepting New Clients for 2026
+            </motion.div>
+
+            {/* HEADLINE WITH TYPEWRITER EFFECT */}
+            <motion.h1 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8 }}
+              className="text-4xl sm:text-5xl lg:text-7xl font-black text-white leading-[1.1] tracking-tight mb-2 lg:mb-8"
+            >
+              Business Tech <br /> {/* <--- FIX: This forces a line break on ALL devices to prevent jitter */}
+              Made <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 inline-block min-w-[120px] md:min-w-[200px] text-left">
+                {`${words[index].substring(0, subIndex)}${blink ? "|" : " "}`}
+              </span>
+            </motion.h1>
+
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="text-slate-300 text-sm sm:text-lg lg:text-xl max-w-2xl mx-auto lg:mx-0 mb-6 lg:mb-10 leading-relaxed mt-2"
+            >
+              We build <strong>Hotel Systems</strong>, <strong>Real Estate CRMs</strong>, and <strong>Websites</strong> that are easy to use.
+              No complex tech. Just results.
+              <br /><span className="text-slate-500 text-xs lg:text-sm block mt-2 lg:mt-3 font-semibold">📍 Based in Nashik, Serving India.</span>
+            </motion.p>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3"
+            >
+              <a 
+                href="#business"
+                className="w-full sm:w-auto px-6 py-3.5 lg:py-4 bg-white text-black font-bold rounded-xl hover:bg-amber-50 transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-amber-500/20 text-sm lg:text-base"
+              >
+                Explore Services
+                <ArrowRight size={18} />
+              </a>
+              <a 
+                href="https://wa.me/919834133668?text=Hello%20Nexoraa,%20I%20want%20to%20discuss%20a%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-6 py-3.5 lg:py-4 bg-white/5 border border-white/10 text-white font-bold rounded-xl hover:bg-white/10 transition-colors flex items-center justify-center gap-2 text-sm lg:text-base"
+              >
+                <MessageCircle size={18} />
+                Quick Inquiry
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Visual Content (Glass Dashboard) WITH FLOATING ANIMATION */}
+          <div className="flex-1 w-full relative mt-6 lg:mt-0">
+            <motion.div 
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: [0, -10, 0] }}
+              transition={{ 
+                opacity: { delay: 0.6, duration: 0.8 },
+                y: { repeat: Infinity, duration: 4, ease: "easeInOut" }
+              }}
+              className="relative z-10 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 lg:p-6 shadow-2xl lg:transform lg:rotate-y-12 lg:rotate-x-6 lg:hover:rotate-0 transition-transform duration-700"
+            >
+              {/* Fake UI Elements */}
+              <div className="flex items-center justify-between mb-4 lg:mb-6 border-b border-white/10 pb-3 lg:pb-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                        <PieChart size={18} className="lg:w-5 lg:h-5" />
+                    </div>
+                    <div>
+                        <div className="text-white font-bold text-sm lg:text-base">Project Analytics</div>
+                        {/* REAL TIME DATA PING */}
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                            </span>
+                            <div className="text-[10px] lg:text-xs text-green-400 font-mono">Real-time Data</div>
+                        </div>
+                    </div>
+                </div>
+                <div className="text-white font-mono text-xs lg:text-sm">Nexoraa</div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-3 lg:gap-4 mb-4 lg:mb-6">
+                <div className="bg-white/5 rounded-xl p-3 lg:p-4 border border-white/5">
+                    <div className="text-slate-400 text-[10px] lg:text-xs mb-1">Projects Delivered</div>
+                    <div className="text-lg lg:text-2xl font-bold text-white">23+</div>
+                    <div className="text-green-400 text-[10px] lg:text-xs mt-1">▲ On Schedule</div>
+                </div>
+                <div className="bg-white/5 rounded-xl p-3 lg:p-4 border border-white/5">
+                    <div className="text-slate-400 text-[10px] lg:text-xs mb-1">Client Rating</div>
+                    <div className="text-lg lg:text-2xl font-bold text-white">4.7/5</div>
+                    <div className="text-amber-400 text-[10px] lg:text-xs mt-1">★★★★★</div>
+                </div>
+              </div>
+
+              <div className="bg-white/5 rounded-xl p-4 border border-white/5 h-24 lg:h-32 flex items-end gap-2">
+                  {[40, 60, 45, 70, 50, 80, 65].map((h, i) => (
+                      <motion.div 
+                        key={i} 
+                        initial={{ height: 0 }}
+                        animate={{ height: `${h}%` }}
+                        transition={{ delay: 0.8 + (i * 0.1), duration: 1 }}
+                        className="flex-1 bg-indigo-500/30 hover:bg-indigo-500/60 transition-colors rounded-t-sm" 
+                      />
+                  ))}
+              </div>
+            </motion.div>
+            
+            {/* Glow behind the card */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-indigo-500/20 blur-[60px] lg:blur-[80px] rounded-full -z-10 animate-pulse"></div>
+          </div>
+
+        </div>
+
+        {/* Trust Strip (Marquee) */}
+        <div className="mt-8 lg:mt-24 border-y border-white/5 bg-black/20 py-4 lg:py-8 overflow-hidden relative w-full">
+          <div className="absolute left-0 top-0 w-8 lg:w-24 h-full bg-gradient-to-r from-[#020617] to-transparent z-10"></div>
+          <div className="absolute right-0 top-0 w-8 lg:w-24 h-full bg-gradient-to-l from-[#020617] to-transparent z-10"></div>
+          
+          <div className="flex w-max gap-8 lg:gap-16 animate-marquee">
+              {[...Array(2)].map((_, i) => (
+                  <React.Fragment key={i}>
+                    <div className="flex items-center gap-2 lg:gap-3 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                        <Building2 className="text-white w-4 h-4 lg:w-6 lg:h-6" /> <span className="text-white font-bold text-xs lg:text-lg">HOTELS</span>
+                    </div>
+                    <div className="flex items-center gap-2 lg:gap-3 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                        <Layers className="text-white w-4 h-4 lg:w-6 lg:h-6" /> <span className="text-white font-bold text-xs lg:text-lg">REAL ESTATE</span>
+                    </div>
+                    <div className="flex items-center gap-2 lg:gap-3 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                        <GraduationCap className="text-white w-4 h-4 lg:w-6 lg:h-6" /> <span className="text-white font-bold text-xs lg:text-lg">COLLEGES</span>
+                    </div>
+                    <div className="flex items-center gap-2 lg:gap-3 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                        <Smartphone className="text-white w-4 h-4 lg:w-6 lg:h-6" /> <span className="text-white font-bold text-xs lg:text-lg">STARTUPS</span>
+                    </div>
+                    <div className="flex items-center gap-2 lg:gap-3 opacity-50 grayscale hover:grayscale-0 transition-all duration-300">
+                        <Globe className="text-white w-4 h-4 lg:w-6 lg:h-6" /> <span className="text-white font-bold text-xs lg:text-lg">E-COMMERCE</span>
+                    </div>
+                  </React.Fragment>
+              ))}
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+};
+
+const BusinessServices = () => {
+  const services = [
+    {
+      title: "Hotels & Restaurants",
+      desc: "Stop using pen and paper. We give you a digital system to manage bookings, kitchen orders (KOT), and billing. Works on any computer or mobile.",
+      icon: Building2,
+      features: ["Easy Billing", "Room Management", "Kitchen Alerts"],
+      color: "text-amber-400"
+    },
+    {
+      title: "Real Estate & Infra",
+      desc: "Track your leads, manage construction timelines, and show properties to clients digitally. Close deals faster with organized data.",
+      icon: Layers,
+      features: ["Lead Tracking", "Site Updates", "Payment Reminders"],
+      color: "text-blue-400"
+    },
+    {
+      title: "Coaching & Schools",
+      desc: "Automate attendance, fee collection, and exam results. Give parents an app to track their child's progress.",
+      icon: GraduationCap,
+      features: ["Attendance App", "Fee Management", "Online Tests"],
+      color: "text-green-400"
+    },
+    {
+      title: "Custom Business Website",
+      desc: "Get a premium website that ranks on Google. Show your products and services to the world 24/7.",
+      icon: GlobeIcon,
+      features: ["Mobile Friendly", "Google SEO", "Fast Loading"],
+      color: "text-purple-400"
+    }
+  ];
+
+  return (
+    <section id="business" className="py-10 lg:py-24 bg-[#020617] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="mb-8 lg:mb-16 text-center lg:text-left">
+          <span className="text-amber-400 font-bold tracking-wider uppercase text-[10px] lg:text-sm">For Business Owners</span>
+          <h2 className="text-3xl lg:text-5xl font-bold text-white mt-2 mb-4 lg:mb-6">
+            Simplify Your Business. <br />
+            <span className="text-slate-500">Increase Your Profits.</span>
+          </h2>
+          <p className="text-slate-300 max-w-2xl text-sm lg:text-lg mx-auto lg:mx-0">
+            You don't need to understand code. You just need to tell us your problem, and we will build a solution that works.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+          {services.map((service, index) => (
+            <SpotlightCard key={index} className="bg-slate-900/80 backdrop-blur-sm transform transition-all hover:scale-[1.01]">
+              <div className="p-6 lg:p-8 h-full flex flex-col">
+                <div className={`w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 lg:mb-6 ${service.color}`}>
+                  <service.icon size={24} className="lg:w-7 lg:h-7" />
+                </div>
+                <h3 className="text-xl lg:text-2xl font-bold text-white mb-3 lg:mb-4">{service.title}</h3>
+                <p className="text-slate-400 text-sm lg:text-base leading-relaxed mb-6 lg:mb-8 flex-grow">
+                  {service.desc}
+                </p>
+                <div className="space-y-3">
+                  {service.features.map((feature, fIndex) => (
+                    <div key={fIndex} className="flex items-center gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                      <span className="text-slate-300 text-sm font-medium">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </SpotlightCard>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const WhyChooseUs = () => {
+  const reasons = [
+    {
+      title: "Innovation",
+      desc: "We craft modern, efficient, and creative solutions that help you stand out with real-world technical excellence.",
+      icon: Lightbulb,
+      color: "bg-indigo-500"
+    },
+    {
+      title: "Reliability",
+      desc: "From planning to delivery, we ensure quality, timely execution, and complete transparency in every project.",
+      icon: Handshake, 
+      color: "bg-amber-500"
+    },
+    {
+      title: "Expert Guidance",
+      desc: "Our experienced developers guide you at every step — from concept to documentation and deployment.",
+      icon: Users,
+      color: "bg-blue-500"
+    },
+    {
+      title: "Growth-Focused",
+      desc: "Every project we build aims to enhance your business value, confidence, and opportunities in the market.",
+      icon: Rocket,
+      color: "bg-green-500"
+    },
+  ];
+
+  return (
+    <section id="why-choose-us" className="py-10 lg:py-24 bg-[#030712] relative border-t border-white/5 overflow-hidden">
+       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
+          <h2 className="text-3xl lg:text-5xl font-bold text-white mb-4 lg:mb-6">
+             Why Choose Nexoraa Solutions?
+          </h2>
+          <p className="text-slate-400 max-w-3xl mx-auto mb-10 lg:mb-16 text-sm lg:text-lg leading-relaxed">
+             At <span className="text-white font-bold">Nexoraa Solutions</span>, we combine creativity, technical expertise, and a passion for 
+             innovation to deliver reliable and professional solutions that meet your <span className="text-amber-400">business and professional goals.</span>
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+             {reasons.map((item, i) => (
+                <div key={i} className="flex flex-col items-center p-4 rounded-2xl lg:p-0 bg-white/5 lg:bg-transparent border border-white/5 lg:border-none">
+                   <div className={`w-14 h-14 lg:w-20 lg:h-20 rounded-full flex items-center justify-center text-white shadow-lg shadow-white/5 mb-4 lg:mb-6 ${item.color}`}>
+                      <item.icon size={28} className="lg:w-9 lg:h-9" />
+                   </div>
+                   <h3 className="text-lg lg:text-xl font-bold text-white mb-2 lg:mb-3">{item.title}</h3>
+                   <p className="text-slate-500 text-sm leading-relaxed">
+                      {item.desc}
+                   </p>
+                </div>
+             ))}
+          </div>
+       </div>
+    </section>
+  )
+}
+
+const Process = () => {
+  const steps = [
+    { num: "01", title: "We Meet", desc: "We sit down (or call) to understand your business problems." },
+    { num: "02", title: "We Build", desc: "Our team builds your software. We give you regular updates." },
+    { num: "03", title: "We Launch", desc: "We deploy the system and train your staff on how to use it." },
+  ];
+
+  return (
+    <section id="process" className="py-10 lg:py-24 bg-[#020617] border-y border-white/5 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-10 lg:mb-16">
+          <h2 className="text-3xl lg:text-4xl font-bold text-white">How We Work</h2>
+          <p className="text-slate-400 mt-3 lg:mt-4 text-sm lg:text-base">No confusing jargon. Just a simple 3-step process.</p>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8">
+          {steps.map((step, i) => (
+            <div key={i} className="relative p-6 lg:p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors duration-300">
+              <div className="text-4xl lg:text-6xl font-black text-white/5 absolute top-4 right-4">{step.num}</div>
+              <h3 className="text-lg lg:text-xl font-bold text-white mb-2 lg:mb-3 relative z-10">{step.title}</h3>
+              <p className="text-slate-400 text-sm lg:text-base relative z-10">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Testimonials = () => {
+  const reviews = [
+    {
+      name: "Rajesh Patil",
+      role: "Owner, Sai Palace Hotel",
+      content: "We were using registers for billing. Nexoraa built a custom hotel software for us in 2 weeks. Now billing takes 30 seconds. Highly recommended for Nashik businesses.",
+      stars: 5
+    },
+    {
+      name: "Anjali Deshmukh",
+      role: "BE Computer Student",
+      content: "I was stuck on my Deep Learning project. The team explained the IEEE paper perfectly and helped me with the Python code. I got an 'O' grade in my final viva!",
+      stars: 5
+    },
+    {
+      name: "Amit Verma",
+      role: "Real Estate Developer",
+      content: "The CRM they built helps me track every lead from Facebook. I haven't missed a single client follow-up since we started using it.",
+      stars: 4
+    }
+  ];
+
+  return (
+    <section className="py-20 bg-[#020617] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Trusted by Nashik's Best</h2>
+          <p className="text-slate-400">Don't just take our word for it.</p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {reviews.map((review, i) => (
+            <SpotlightCard key={i} className="bg-slate-900/50">
+              <div className="p-8 h-full flex flex-col">
+                <div className="flex gap-1 mb-4">
+                  {[...Array(review.stars)].map((_, i) => (
+                    <svg key={i} className="w-5 h-5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <p className="text-slate-300 text-lg mb-6 flex-grow">"{review.content}"</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
+                    {review.name[0]}
+                  </div>
+                  <div>
+                    <div className="text-white font-bold">{review.name}</div>
+                    <div className="text-slate-500 text-sm">{review.role}</div>
+                  </div>
+                </div>
+              </div>
+            </SpotlightCard>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const StudentWing = () => {
+  return (
+    <section id="students" className="py-10 lg:py-24 bg-[#020617] relative overflow-hidden">
+      {/* Decorative Gradient */}
+      <div className="absolute top-0 right-0 w-[200px] h-[200px] lg:w-[500px] lg:h-[500px] bg-indigo-500/10 blur-[80px] lg:blur-[120px] rounded-full pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
+          <div className="lg:w-1/2 w-full">
+            <div className="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] lg:text-xs font-bold mb-4 lg:mb-6">
+              NEXORAA ACADEMIC WING
+            </div>
+            <h2 className="text-3xl lg:text-5xl font-bold text-white mb-4 lg:mb-6">
+              Final Year Project? <br />
+              <span className="text-indigo-400">We've Got You Covered.</span>
+            </h2>
+            <p className="text-slate-300 text-sm lg:text-lg mb-6 lg:mb-8 leading-relaxed">
+              Don't stress about your BE, B.Tech, or Diploma project. 
+              We provide professional guidance, IEEE implementations, and complete documentation support.
+              Learn while we build.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 mb-8 lg:mb-10">
+              {[
+                "IEEE Paper Implementation",
+                "Machine Learning / AI",
+                "Web & App Development",
+                "Black Book Documentation",
+                "Viva Preparation",
+                "Paper Publication Help"
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-indigo-400 flex-shrink-0" />
+                  <span className="text-slate-300 text-sm lg:text-base font-medium">{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <a 
+              href="https://wa.me/919834133668?text=Hello%20Nexoraa,%20I%20am%20a%20student%20looking%20for%20Final%20Year%20Project%20guidance."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center w-full sm:w-auto gap-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-lg hover:shadow-indigo-500/20 transition-all text-sm lg:text-base"
+            >
+              Start Your Project
+              <ArrowRight size={18} />
+            </a>
+          </div>
+
+          <div className="lg:w-1/2 w-full mt-6 lg:mt-0">
+            <div className="relative rounded-2xl border border-white/10 bg-[#0f172a] p-2">
+              <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-2xl blur opacity-20"></div>
+              <div className="relative rounded-xl bg-[#0f172a] overflow-hidden aspect-video flex items-center justify-center">
+                <Code2 className="text-slate-700 w-16 h-16 lg:w-24 lg:h-24 mb-4" />
+                <div className="absolute bottom-6 left-6 right-6">
+                  <div className="h-2 bg-slate-800 rounded-full mb-2 w-3/4"></div>
+                  <div className="h-2 bg-slate-800 rounded-full w-1/2"></div>
+                </div>
+                {/* Code overlay */}
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <div className="text-center">
+                        <Trophy className="w-10 h-10 lg:w-12 lg:h-12 text-yellow-400 mx-auto mb-2" />
+                        <h4 className="text-white font-bold text-lg lg:text-xl">100% Approval Rate</h4>
+                        <p className="text-slate-400 text-xs lg:text-sm">SPPU & MSBTE Standards</p>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const FAQ = () => {
+  const [openIndex, setOpenIndex] = useState(null);
+
+  const faqs = [
+    {
+      q: "How long does it take to build a website?",
+      a: "For a standard business website, we typically deliver within 5-7 days. Custom software projects usually take 2-4 weeks depending on complexity."
+    },
+    {
+      q: "Do you provide support after delivery?",
+      a: "Yes! We provide 6 months of free technical support for all our software and websites. We don't leave you alone after the payment."
+    },
+    {
+      q: "For Students: Will my project be unique?",
+      a: "Absolutely. We ensure every student project has a unique twist or feature to ensure you don't face plagiarism issues during your exam."
+    },
+    {
+      q: "What are your payment terms?",
+      a: "We usually take a 40% advance to start the work, and the remaining 60% is payable only after you are satisfied with the final demo."
+    }
+  ];
+
+  return (
+    <section className="py-20 bg-[#020617] relative border-t border-white/5">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6">
+        <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-12">Common Questions</h2>
+        
+        <div className="space-y-4">
+          {faqs.map((faq, i) => (
+            <div key={i} className="border border-white/10 rounded-2xl bg-white/5 overflow-hidden">
+              <button 
+                onClick={() => setOpenIndex(openIndex === i ? null : i)}
+                className="w-full flex items-center justify-between p-4 md:p-6 text-left"
+              >
+                <span className="text-slate-200 font-medium text-lg">{faq.q}</span>
+                <span className={`text-amber-400 transform transition-transform duration-300 ${openIndex === i ? 'rotate-180' : ''}`}>
+                  ▼
+                </span>
+              </button>
+              <AnimatePresence>
+                {openIndex === i && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-4 md:p-6 pt-0 text-slate-400 leading-relaxed border-t border-white/5">
+                      {faq.a}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Contact = () => {
+  return (
+    <section className="py-10 lg:py-24 bg-[#020617] relative border-t border-white/10 overflow-hidden">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        <h2 className="text-3xl lg:text-5xl font-bold text-white mb-4 lg:mb-6">Let's Discuss Your Idea</h2>
+        <p className="text-slate-400 text-sm lg:text-lg mb-8 lg:mb-12">
+          Whether you are a businessman needing software or a student needing a project, 
+          we are just one message away.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+          <a 
+            href="https://wa.me/919834133668?text=Hello%20Nexoraa,%20I%20am%20interested%20in%20starting%20a%20project."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col items-center justify-center p-6 lg:p-8 rounded-2xl bg-green-500/10 border border-green-500/20 hover:bg-green-500/20 transition-all cursor-pointer"
+          >
+            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-green-500 rounded-full flex items-center justify-center text-white mb-4 shadow-lg shadow-green-500/30 group-hover:scale-110 transition-transform">
+              <MessageCircle size={24} />
+            </div>
+            <h3 className="text-lg lg:text-xl font-bold text-white mb-1">WhatsApp Us</h3>
+            <p className="text-green-400 text-xs lg:text-sm">Fastest Response (Active Now)</p>
+          </a>
+
+          <div 
+            className="group flex flex-col items-center justify-center p-6 lg:p-8 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all"
+          >
+            <div className="w-10 h-10 lg:w-12 lg:h-12 bg-white rounded-full flex items-center justify-center text-black mb-4 group-hover:scale-110 transition-transform">
+              <Phone size={24} />
+            </div>
+            <h3 className="text-lg lg:text-xl font-bold text-white mb-3">Call Us</h3>
+            <div className="flex flex-col gap-2 items-center">
+                <a href="tel:+919834133668" className="text-slate-400 text-sm hover:text-white transition-colors">+91 98341 33668</a>
+                <a href="tel:+918421858551" className="text-slate-400 text-sm hover:text-white transition-colors">+91 84218 58551</a>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 lg:mt-12 flex flex-col items-center gap-4 text-slate-500 text-xs lg:text-sm">
+           <div className="flex items-center gap-2">
+             <MapPin size={16} /> Nashik, Maharashtra, India
+           </div>
+           <div className="flex items-center gap-2">
+             <Mail size={16} /> contact@nexoraa.com
+           </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Footer = () => {
+  return (
+    <footer className="bg-[#010409] border-t border-white/10 pt-10 pb-20 lg:pt-16 lg:pb-10 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 mb-10 lg:mb-12">
+            {/* Column 1: Brand */}
+            <div className="text-center lg:text-left">
+                <div className="flex items-center justify-center lg:justify-start gap-2 mb-4">
+                    <div className="w-8 h-8 bg-gradient-to-br from-amber-400 to-orange-500 rounded flex items-center justify-center text-black font-bold">N</div>
+                    <span className="text-xl font-bold text-white">NEXORAA</span>
+                </div>
+                <p className="text-slate-500 text-sm leading-relaxed mb-6">
+                    A premium software development agency based in Nashik. We build systems that run businesses and secure the future.
+                </p>
+                <div className="flex gap-4 justify-center lg:justify-start">
+                    <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-amber-500 hover:text-black transition-all">
+                        <Instagram size={18} />
+                    </a>
+                    <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all">
+                        <Linkedin size={18} />
+                    </a>
+                </div>
+            </div>
+
+            {/* Column 2: Quick Links */}
+            <div className="text-center lg:text-left">
+                <h4 className="text-white font-bold mb-6">Quick Links</h4>
+                <ul className="space-y-3 text-slate-400 text-sm">
+                    <li><a href="#business" className="hover:text-amber-400 transition-colors">Hotel Software</a></li>
+                    <li><a href="#business" className="hover:text-amber-400 transition-colors">Real Estate CRM</a></li>
+                    <li><a href="#students" className="hover:text-amber-400 transition-colors">Student Projects</a></li>
+                    <li><a href="https://wa.me/919834133668" className="hover:text-amber-400 transition-colors">Contact Support</a></li>
+                </ul>
+            </div>
+
+            {/* Column 3: Contact Badge */}
+            <div className="flex justify-center lg:justify-start">
+                <div className="bg-white/5 rounded-xl p-6 border border-white/10 w-full max-w-sm">
+                    <h4 className="text-white font-bold mb-4 text-center lg:text-left">Verified Agency</h4>
+                    <div className="flex items-start gap-3 mb-4 justify-center lg:justify-start">
+                        <CheckCircle2 className="text-green-500 shrink-0 mt-1" size={18} />
+                        <p className="text-slate-400 text-sm">Registered Under UDYAM</p>
+                    </div>
+                    <div className="flex items-center gap-2 text-amber-400 font-bold text-sm justify-center lg:justify-start">
+                        <ShieldCheck size={16} />
+                        100% Secure & Reliable
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div className="border-t border-white/5 pt-8 flex flex-col lg:flex-row justify-between items-center gap-4 text-xs text-slate-600 text-center lg:text-left">
+          <p>© {new Date().getFullYear()} Nexoraa Solutions. Engineered in Nashik.</p>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            Systems Operational
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+/**
+ * --- FLOATING WHATSAPP BUTTON ---
+ */
+const FloatingWhatsApp = () => {
+    return (
+        <a 
+            href="https://wa.me/919834133668?text=Hello%20Nexoraa,%20I%20am%20interested%20in%20your%20services."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fixed bottom-6 right-6 z-50 group"
+        >
+            <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-20"></div>
+            <div className="relative bg-green-500 text-white p-3 lg:p-4 rounded-full shadow-lg shadow-green-500/30 hover:scale-110 transition-transform flex items-center justify-center">
+                <MessageCircle size={24} className="lg:w-7 lg:h-7" />
+            </div>
+            <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-white text-black text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap hidden lg:block">
+                Chat Now
+            </div>
+        </a>
+    )
+}
+
+// --- ICON PLACEHOLDER ---
+function GlobeIcon(props) {
+    return (
+        <svg
+        {...props}
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" x2="22" y1="12" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+    )
+}
+
+function App() {
+  return (
+    <div className="font-sans antialiased bg-[#020617] text-slate-200 selection:bg-amber-500/30 selection:text-white w-full overflow-x-hidden">
+      <Navbar />
+      <Hero />
+      <BusinessServices />
+      <WhyChooseUs />
+      <Process />
+      
+      {/* SOCIAL PROOF ADDED HERE */}
+      <Testimonials />
+      
+      <StudentWing />
+      
+      {/* FAQ ADDED HERE */}
+      <FAQ />
+      
+      <Contact />
+      <Footer />
+      <FloatingWhatsApp />
+      
+      {/* Styles for marquee animation and shimmer */}
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+          animation: marquee 30s linear infinite;
+        }
+        @keyframes shine {
+            100% { left: 125%; }
+        }
+        .group:hover .animate-shine {
+            animation: shine 1s;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+export default App;
